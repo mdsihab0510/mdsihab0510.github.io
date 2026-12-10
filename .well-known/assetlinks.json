@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.mdsihab0510.jomirhisab",
+        "sha256_cert_fingerprints": ["19:DF:4C:C3:3D:7A:1D:64:97:39:5E:E1:16:2C:64:E4:48:25:08:4F:90:3D:BF:BC:AB:A6:59:A5:B2:B9:FB:60"]
+      }
+    }]

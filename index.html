@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>জমির হিসাব</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f5c3a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<!-- AdSense approve হলে আপনার AdSense script এখানে বসান -->
+<style>
+:root{color-scheme:light;--bg:#eef4ea;--card:#fff;--ink:#152a1e;--green:#1f5c3a;--on:#fff;--red:#b8362b;--line:#bfd0bc}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c14;--card:#17291e;--ink:#e6f0e6;--green:#7fce9c;--on:#0f1c14;--red:#ff8b7d;--line:#35503e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+h1{margin:0 0 12px;font-size:30px;color:var(--green)}
+.tabs{display:flex;gap:8px}
+button{flex:1;padding:10px;font:600 16px inherit;border:2px solid var(--green);border-radius:8px;background:none;color:var(--green)}
+button[aria-pressed=true]{background:var(--green);color:var(--on)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+label{display:block;font-size:14px}
+input,select{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+svg{width:100%;margin:12px 0}
+polygon{fill:var(--card);stroke:var(--red);stroke-width:2.5}
+text{fill:var(--ink);font-size:12px;text-anchor:middle}
+table{width:100%;border-collapse:collapse;background:var(--card);margin:8px 0 14px}
+td{padding:9px 12px;border-bottom:1px solid var(--line)}
+td+td{text-align:right;font-weight:700;font-size:19px}
+output{display:block;font-weight:700;font-size:22px;color:var(--green);margin:8px 0}
+small{display:block;margin:14px 0}
+a{color:var(--green)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>জমির হিসাব</h1>
+<div class="tabs">
+<button id="t1" aria-pressed="true">মাপ দিয়ে</button>
+<button id="t2" aria-pressed="false">পরিমাণ দিয়ে</button>
+</div>
+<section id="p1">
+<div class="grid">
+<label>উত্তর বাহু<input id="n" inputmode="decimal" value="60"></label>
+<label>দক্ষিণ বাহু<input id="s" inputmode="decimal" value="55"></label>
+<label>পূর্ব বাহু<input id="e" inputmode="decimal" value="40"></label>
+<label>পশ্চিম বাহু<input id="w" inputmode="decimal" value="44"></label>
+</div>
+<label>মাপের একক<select id="lu"><option value="1">ফুট</option><option value="1.5">হাত</option><option value="3.28084">মিটার</option></select></label>
+<svg viewBox="0 0 320 200" role="img" aria-label="জমির নকশা"><polygon id="plot"/><text id="ln" x="160"></text><text id="ls" x="160"></text><text id="le"></text><text id="lw"></text></svg>
+</section>
+<section id="p2" hidden>
+<div class="grid">
+<label>পরিমাণ<input id="q" inputmode="decimal" value="5"></label>
+<label>একক<select id="au"><option value="shotok">শতক</option><option value="katha">কাঠা</option><option value="bigha">বিঘা</option><option value="acre">একর</option><option value="sqft">বর্গফুট</option></select></label>
+</div>
+</section>
+<table id="out"></table>
+<label>প্রতি শতকের দাম (টাকা)<input id="price" inputmode="decimal" placeholder="যেমন ১৫০০০০"></label>
+<output id="total"></output>
+<label>আপনার এলাকায় ১ কাঠা = কত বর্গফুট<input id="k" inputmode="decimal" value="720"></label>
+<small>চার বাহুর হিসাব আনুমানিক। জমি কেনাবেচার আগে আমিন দিয়ে মাপান। <a href="privacy.html">Privacy policy</a></small>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,parseFloat($(id).value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,''))||0);
+const fmt=x=>x.toLocaleString('bn-BD',{maximumFractionDigits:3});
+let mode=1;
+try{const k=localStorage.getItem('katha');if(k)$('k').value=k}catch(e){}
+function calc(){
+  const K=num('k')||720;
+  const U={shotok:435.6,katha:K,bigha:20*K,acre:43560,sqft:1};
+  let area;
+  if(mode===1){
+    let n=num('n'),s=num('s')||n,e=num('e'),w=num('w')||e;
+    n=n||s;e=e||w;
+    const f=+$('lu').value;
+    area=(n+s)/2*f*(e+w)/2*f;
+    const c=Math.min(200/(Math.max(n,s)||1),130/(Math.max(e,w)||1));
+    const N=n*c/2,S=s*c/2,E=e*c/2,W=w*c/2;
+    $('plot').setAttribute('points',`${160-N},${100-W} ${160+N},${100-E} ${160+S},${100+E} ${160-S},${100+W}`);
+    const put=(id,v,x,y)=>{$(id).textContent=fmt(v);$(id).setAttribute('y',y);if(x)$(id).setAttribute('x',x)};
+    put('ln',n,0,100-Math.max(E,W)-8);
+    put('ls',s,0,100+Math.max(E,W)+18);
+    put('le',e,160+Math.max(N,S)+24,104);
+    put('lw',w,160-Math.max(N,S)-24,104);
+  }else area=num('q')*U[$('au').value];
+  const rows=[['শতক',area/435.6],['কাঠা',area/K],['বিঘা',area/(20*K)],['একর',area/43560],['বর্গফুট',area],['বর্গমিটার',area/10.76391]];
+  $('out').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td></tr>`).join('');
+  const p=num('price');
+  $('total').textContent=p?'মোট দাম: ৳ '+Math.round(area/435.6*p).toLocaleString('bn-BD'):'';
+}
+function tab(m){mode=m;[1,2].forEach(i=>{$('p'+i).hidden=i!==m;$('t'+i).setAttribute('aria-pressed',i===m)});calc()}
+$('t1').onclick=()=>tab(1);
+$('t2').onclick=()=>tab(2);
+document.addEventListener('input',()=>{try{localStorage.setItem('katha',$('k').value)}catch(e){}calc()});
+calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1f5c3a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1647226063053388" crossorigin="anonymous"></script>
 <style>
 :root{color-scheme:light;--bg:#eef4ea;--card:#fff;--ink:#152a1e;--green:#1f5c3a;--on:#fff;--red:#b8362b;--line:#bfd0bc}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c14;--card:#17291e;--ink:#e6f0e6;--green:#7fce9c;--on:#0f1c14;--red:#ff8b7d;--line:#35503e}}
@@ -65,7 +66,7 @@ a{color:var(--green)}
 </main>
 <script>
 // ===== বিজ্ঞাপন: AdSense থেকে পাওয়া ID এখানে বসান =====
-const AD_CLIENT=''; // যেমন 'ca-pub-1234567890123456'
+const AD_CLIENT='ca-pub-1647226063053388';
 const AD_SLOT='';   // ad unit-এর নম্বর
 const $=id=>document.getElementById(id);
 const num=id=>Math.max(0,parseFloat($(id).value.replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,''))||0);
@@ -100,15 +101,9 @@ $('t1').onclick=()=>tab(1);
 $('t2').onclick=()=>tab(2);
 document.addEventListener('input',()=>{try{localStorage.setItem('katha',$('k').value)}catch(e){}calc()});
 calc();
-if(AD_CLIENT){
-  const js=document.createElement('script');
-  js.async=true;js.crossOrigin='anonymous';
-  js.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+AD_CLIENT;
-  document.head.append(js);
-  if(AD_SLOT){
-    $('ad').innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${AD_CLIENT}" data-ad-slot="${AD_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-    (window.adsbygoogle=window.adsbygoogle||[]).push({});
-  }
+if(AD_SLOT){
+  $('ad').innerHTML=`<ins class="adsbygoogle" style="display:block" data-ad-client="${AD_CLIENT}" data-ad-slot="${AD_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+  (window.adsbygoogle=window.adsbygoogle||[]).push({});
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
